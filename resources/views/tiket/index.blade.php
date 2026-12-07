@@ -51,3 +51,33 @@
         <a href="{{ route('tiket.index') }}">Reset</a>
     </form>
     <hr>
+    <ul>
+        @forelse ($tikets as $tiket)
+            <li>
+                @if ($tiket->gambar)
+                    <img src="{{ asset('storage/' . $tiket->gambar) }}" width="60"><br>
+                @endif
+
+                {{ $tiket->nama }} ({{ $tiket->kategori->nama }})
+                - Rp {{ number_format($tiket->harga, 0, ',', '.') }}
+                - Stok: {{ $tiket->stok }}
+
+                @if (auth()->user()->role === 'admin')
+                    <a href="{{ route('tiket.edit', $tiket->id) }}">Edit</a>
+
+                    <form action="{{ route('tiket.destroy', $tiket->id) }}" method="POST" style="display:inline"
+                        onsubmit="return confirm('Yakin hapus?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit">Hapus</button>
+                    </form>
+                @endif
+            </li>
+        @empty
+            <li>Tidak ada tiket ditemukan.</li>
+        @endforelse
+    </ul>
+
+    {{ $tikets->links() }}
+</body>
+</html>
